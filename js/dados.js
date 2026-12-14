@@ -43,7 +43,7 @@ const Dados = {
     }
 
     const lista = rodadas.map((r) => {
-      const res = resPorRodada[r.rodada_id] ?? {};
+      const res = resPorRodada[r.id] ?? {};
       const mem = (memPorRodada[r.id] ?? []).sort((a, b) => a.time - b.time || a.nome.localeCompare(b.nome, 'pt-BR'));
       const times = { 1: [], 2: [], 3: [] };
       for (const m of mem) times[m.time].push(m);

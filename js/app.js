@@ -147,8 +147,11 @@ function renderizarGraficos() {
   Object.values(Estado.graficos).forEach((g) => g.destroy());
   Estado.graficos = {};
 
-  // 1) Vitórias por jogador (top 10)
-  const vitorias = [...stats].sort((a, b) => b.vitorias - a.vitorias).slice(0, 10);
+  // 1) Vitórias por jogador (top 10) — só quem jogou ao menos 1 vez (tem vitória)
+  const vitorias = [...stats]
+    .filter((s) => s.vitorias > 0)
+    .sort((a, b) => b.vitorias - a.vitorias || a.nome.localeCompare(b.nome, 'pt-BR'))
+    .slice(0, 10);
   Estado.graficos.vitorias = new Chart(document.getElementById('grafico-vitorias'), {
     type: 'bar',
     data: {
@@ -158,26 +161,43 @@ function renderizarGraficos() {
     options: baseOptions,
   });
 
-  // 2) Presença por rodada (ordem cronológica)
-  const porData = [...rodadas].sort((a, b) => a.data - b.data);
-  Estado.graficos.presenca = new Chart(document.getElementById('grafico-presenca'), {
-    type: 'line',
+  // 2) Jogadores mais frequentes (presenças ÷ total de rodadas do período, %)
+  const totalRodadas = rodadas.length;
+  const frequencia = [...stats]
+    .filter((s) => s.presencas > 0)
+    .map((s) => ({ ...s, frequencia: s.presencas / totalRodadas }))
+    .sort((a, b) => b.frequencia - a.frequencia || a.nome.localeCompare(b.nome, 'pt-BR'))
+    .slice(0, 10);
+  Estado.graficos.frequencia = new Chart(document.getElementById('grafico-frequencia'), {
+    type: 'bar',
     data: {
-      labels: porData.map((r) => Dados.fmtData(r.dataISO).slice(0, 5)),
+      labels: frequencia.map((s) => s.nome),
       datasets: [{
-        data: porData.map((r) => r.membros.length),
-        borderColor: c.primaria,
-        backgroundColor: c.primaria + '33',
-        fill: true,
-        tension: 0.3,
-        pointRadius: 3,
+        data: frequencia.map((s) => Math.round(s.frequencia * 1000) / 10),
+        backgroundColor: c.time2,
+        borderRadius: 6,
       }],
     },
     options: {
       ...baseOptions,
+      plugins: {
+        ...baseOptions.plugins,
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const s = frequencia[ctx.dataIndex];
+              return `${ctx.parsed.y}% (${s.presencas} de ${totalRodadas} rodadas)`;
+            },
+          },
+        },
+      },
       scales: {
         ...baseOptions.scales,
-        y: { ...baseOptions.scales.y, ticks: { ...baseOptions.scales.y.ticks, stepSize: 1 } },
+        y: {
+          ...baseOptions.scales.y,
+          max: 100,
+          ticks: { ...baseOptions.scales.y.ticks, callback: (v) => v + '%' },
+        },
       },
     },
   });
@@ -229,7 +249,9 @@ function renderizarHistorico() {
 
     const selo = r.empate
       ? '<span class="selo selo-empate">Empate</span>'
-      : `<span class="selo selo-vitoria">Vitória do Time ${r.vencedor}</span>`;
+      : (r.vencedor
+          ? `<span class="selo selo-vitoria">Vitória do Time ${r.vencedor}</span>`
+          : '<span class="selo">Sem resultado</span>');
 
     const timesHtml = [1, 2, 3].map((t) => {
       const jogadores = r.times[t];
