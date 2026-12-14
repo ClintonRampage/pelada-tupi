@@ -90,12 +90,19 @@ const Dados = {
     return lista;
   },
 
-  /** Ordenações dos 3 rankings (tie-break por nome, como na planilha). */
-  ordenarRankings(stats) {
+  /**
+   * Nº mínimo de presenças para entrar no Aproveitamento Geral:
+   * máx(arredondar(30% das rodadas do período), 7).
+   */
+  cortePresencas(rodadasDoPeriodo) {
+    return Math.max(Math.round(rodadasDoPeriodo.length * 0.3), 7);
+  },
+
+  ordenarRankings(stats, minimoPresencas = 0) {
     const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
     return {
       efetivo: [...stats].sort((a, b) => b.vitorias - a.vitorias || b.aproveitamento - a.aproveitamento || porNome(a, b)),
-      geral: [...stats].filter((s) => s.presencas > 0).sort((a, b) => b.aproveitamento - a.aproveitamento || porNome(a, b)),
+      geral: [...stats].filter((s) => s.presencas >= minimoPresencas).sort((a, b) => b.aproveitamento - a.aproveitamento || b.vitorias - a.vitorias || porNome(a, b)),
       presencas: [...stats].sort((a, b) => b.presencas - a.presencas || porNome(a, b)),
     };
   },

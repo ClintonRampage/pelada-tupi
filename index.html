@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pelada do Tupi — Rodadas, Rankings e Gráficos</title>
-  <link rel="stylesheet" href="css/style.css?v=20261213" />
+  <link rel="stylesheet" href="css/style.css?v=20261214" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -25,15 +25,15 @@
     <section class="grade-graficos">
       <div class="card">
         <h2>🥇 Vitórias por jogador</h2>
-        <canvas id="grafico-vitorias"></canvas>
+        <div class="grafico-wrap"><canvas id="grafico-vitorias"></canvas></div>
       </div>
       <div class="card">
         <h2>👥 Jogadores mais frequentes</h2>
-        <canvas id="grafico-frequencia"></canvas>
+        <div class="grafico-wrap"><canvas id="grafico-frequencia"></canvas></div>
       </div>
       <div class="card">
         <h2>📈 Aproveitamento por jogador</h2>
-        <canvas id="grafico-aproveitamento"></canvas>
+        <div class="grafico-wrap"><canvas id="grafico-aproveitamento"></canvas></div>
       </div>
     </section>
 
@@ -45,6 +45,7 @@
         <button class="aba" data-ranking="geral">Aproveitamento Geral</button>
         <button class="aba" data-ranking="presencas">Maiores Presenças</button>
       </div>
+      <p id="aviso-corte" class="aviso-corte escondido"></p>
       <div style="overflow-x:auto;">
         <table id="tabela-ranking">
           <thead>
@@ -70,7 +71,7 @@
     <p class="rodape">Feito com ⚽ e dados do Supabase.</p>
   </main>
 
-  <script src="js/dados.js?v=20261213"></script>
-  <script src="js/app.js?v=20261213"></script>
+  <script src="js/dados.js?v=20261214"></script>
+  <script src="js/app.js?v=20261214"></script>
 </body>
 </html>

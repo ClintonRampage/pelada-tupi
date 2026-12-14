@@ -95,14 +95,34 @@ const CABECALHOS = {
 function renderizarRanking() {
   const rodadas = rodadasDoPeriodo();
   const stats = Dados.calcularEstatisticas(rodadas);
-  const rankings = Dados.ordenarRankings(stats);
+  const corte = Dados.cortePresencas(rodadas);
+  const rankings = Dados.ordenarRankings(stats, corte);
   const lista = rankings[Estado.ranking];
 
   document.getElementById('rotulo-periodo').textContent =
     Estado.periodo === 'todos' ? '(todos os tempos)' : `(${Estado.periodo})`;
 
+  // Aviso do critério de corte — visível apenas na aba Aproveitamento Geral
+  const aviso = document.getElementById('aviso-corte');
+  if (Estado.ranking === 'geral') {
+    aviso.textContent =
+      `⚖️ O Aproveitamento Geral só considera jogadores com pelo menos ${corte} presenças ` +
+      `(≥ 30% das ${rodadas.length} rodadas do período, mínimo 7).`;
+    aviso.classList.remove('escondido');
+  } else {
+    aviso.classList.add('escondido');
+  }
+
   const tbody = document.querySelector('#tabela-ranking tbody');
   tbody.innerHTML = '';
+
+  if (!lista.length) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="5" class="mensagem">Nenhum jogador atingiu o critério de ${corte} presenças neste período.</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
   lista.forEach((s, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
