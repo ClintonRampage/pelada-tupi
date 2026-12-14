@@ -150,6 +150,36 @@ function coresDoTema() {
   };
 }
 
+// Mini-plugin inline: valor de cada barra — dentro (branco) se a barra for
+// alta demais para o rótulo acima, caso contrário acima (cor do tema).
+function pluginRotulos(fmt) {
+  return {
+    id: 'rotulos-valores',
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      const tema = coresDoTema();
+      const meta = chart.getDatasetMeta(0);
+      ctx.save();
+      ctx.font = '700 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      meta.data.forEach((bar, i) => {
+        const texto = fmt(chart.data.datasets[0].data[i]);
+        const altura = Math.abs(bar.base - bar.y);
+        if (altura > 34) {
+          ctx.fillStyle = '#fff';
+          ctx.textBaseline = 'top';
+          ctx.fillText(texto, bar.x, bar.y + 6);
+        } else {
+          ctx.fillStyle = tema.texto;
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(texto, bar.x, bar.y - 4);
+        }
+      });
+      ctx.restore();
+    },
+  };
+}
+
 function renderizarGraficos() {
   const rodadas = rodadasDoPeriodo();
   const stats = Dados.calcularEstatisticas(rodadas);
@@ -157,9 +187,11 @@ function renderizarGraficos() {
 
   const baseOptions = {
     responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { top: 22 } },
     plugins: { legend: { display: false } },
     scales: {
-      x: { ticks: { color: c.texto, autoSkip: true }, grid: { color: c.grade } },
+      x: { ticks: { color: c.texto, autoSkip: false }, grid: { color: c.grade } },
       y: { ticks: { color: c.texto }, grid: { color: c.grade }, beginAtZero: true },
     },
   };
@@ -178,6 +210,7 @@ function renderizarGraficos() {
       labels: vitorias.map((s) => s.nome),
       datasets: [{ data: vitorias.map((s) => s.vitorias), backgroundColor: c.primaria, borderRadius: 6 }],
     },
+    plugins: [pluginRotulos((v) => String(Math.round(v)))],
     options: baseOptions,
   });
 
@@ -198,6 +231,7 @@ function renderizarGraficos() {
         borderRadius: 6,
       }],
     },
+    plugins: [pluginRotulos((v) => v + '%')],
     options: {
       ...baseOptions,
       plugins: {
@@ -222,9 +256,11 @@ function renderizarGraficos() {
     },
   });
 
-  // 3) Aproveitamento por jogador (top 10, com presença)
+  // 3) Aproveitamento por jogador (top 10, com o mesmo corte de presenças
+  //    do ranking geral — evita aproveitamento distorcido por quem joga pouco)
+  const corte = Dados.cortePresencas(rodadas);
   const aproveitamento = [...stats]
-    .filter((s) => s.presencas > 0)
+    .filter((s) => s.presencas >= corte)
     .sort((a, b) => b.aproveitamento - a.aproveitamento || b.vitorias - a.vitorias)
     .slice(0, 10);
   Estado.graficos.aproveitamento = new Chart(document.getElementById('grafico-aproveitamento'), {
@@ -237,6 +273,7 @@ function renderizarGraficos() {
         borderRadius: 6,
       }],
     },
+    plugins: [pluginRotulos((v) => v + '%')],
     options: {
       ...baseOptions,
       scales: {

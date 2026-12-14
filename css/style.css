@@ -258,7 +258,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   gap: 1rem;
 }
 
-.grade-graficos .card canvas { max-height: 280px; }
+.grafico-wrap { position: relative; height: 420px; }
 
 /* ---------- Formulários ---------- */
 
@@ -368,6 +368,16 @@ form .linha { margin-bottom: 0.9rem; }
 
 .mensagem.ok { background: var(--primaria-fraca); color: var(--primaria); }
 .mensagem.erro { background: #fee2e2; color: #b91c1c; }
+
+.aviso-corte {
+  margin: 0.75rem 0;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--primaria);
+  background: var(--primaria-fraca);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
 
 .escondido { display: none !important; }
 
@@ -513,4 +523,5 @@ form .linha { margin-bottom: 0.9rem; }
 @media (max-width: 640px) {
   .cabecalho h1 { font-size: 1.05rem; }
   .conteudo { padding: 0.75rem; }
+  .grafico-wrap { height: 340px; }
 }
