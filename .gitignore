@@ -1,0 +1,8 @@
+# Arquivos temporários e locais
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.log
+supabase/.temp/
+supabase/.branches/

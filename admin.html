@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Painel do Dono — Pelada do Tupi</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+</head>
+<body>
+
+  <!-- ---------- Tela de senha ---------- -->
+  <main id="tela-senha" class="conteudo conteudo-estreito">
+    <section class="card card-centro">
+      <h1 class="titulo-pagina">🔒 Área do Dono</h1>
+      <p class="subtitulo">Digite a senha de administrador para registrar rodadas.</p>
+      <form id="form-senha" autocomplete="off">
+        <div class="linha">
+          <div class="campo campo-largo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" required autofocus />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primario">Entrar</button>
+      </form>
+      <p id="msg-senha" class="mensagem escondido"></p>
+    </section>
+  </main>
+
+  <!-- ---------- Painel ---------- -->
+  <div id="tela-admin" class="escondido">
+    <header class="cabecalho">
+      <div class="cabecalho-conteudo">
+        <h1 class="titulo-site">⚽ Pelada do Tupi — Painel</h1>
+        <div class="cabecalho-acoes">
+          <button id="btn-tema" class="btn btn-icone" title="Alternar tema">🌓</button>
+          <a href="index.html" class="btn">← Ver site</a>
+          <button id="btn-sair" class="btn">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="conteudo">
+
+      <!-- Seleção de rodada -->
+      <section class="card">
+        <h2 class="titulo-secao">1. Escolha a rodada</h2>
+        <div class="form-linha-larga">
+          <div class="campo">
+            <label for="sel-data">Data (quinta-feira)</label>
+            <input type="date" id="sel-data" />
+          </div>
+          <div class="campo">
+            <label for="sel-rodada">…ou carregue uma existente</label>
+            <select id="sel-rodada">
+              <option value="">— nova rodada pela data —</option>
+            </select>
+          </div>
+          <button id="btn-carregar" class="btn btn-primario">Carregar</button>
+        </div>
+        <p class="dica">Se a data já existir, os dados dela são carregados para edição (time, resultado e comentário podem ser corrigidos a qualquer momento).</p>
+      </section>
+
+      <!-- Montagem dos times -->
+      <section class="card">
+        <h2 class="titulo-secao">2. Monte os times <span id="info-contagem" class="badge"></span></h2>
+        <p class="dica">Arraste os jogadores do pool para um dos três times. No celular, toque no jogador para escolhê-lo e depois toque no time. Clique no ✕ de um jogador no time para devolver ao pool.</p>
+
+        <div class="painel-times">
+          <div class="zona-time t1" data-time="1">
+            <h3 class="titulo-zona">Time 1</h3>
+            <ul class="lista-jogadores" data-time="1"></ul>
+          </div>
+          <div class="zona-time t2" data-time="2">
+            <h3 class="titulo-zona">Time 2</h3>
+            <ul class="lista-jogadores" data-time="2"></ul>
+          </div>
+          <div class="zona-time t3" data-time="3">
+            <h3 class="titulo-zona">Time 3</h3>
+            <ul class="lista-jogadores" data-time="3"></ul>
+          </div>
+        </div>
+
+        <h3 class="titulo-zona titulo-pool">Jogadores (pool)</h3>
+        <ul id="pool" class="zona-pool"></ul>
+      </section>
+
+      <!-- Resultado e comentário -->
+      <section class="card">
+        <h2 class="titulo-secao">3. Resultado e comentário</h2>
+        <div class="form-linha-larga">
+          <div class="campo">
+            <label for="sel-vencedor">Time vencedor</label>
+            <select id="sel-vencedor">
+              <option value="">Empate (ninguém levou a melhor)</option>
+              <option value="1">Time 1</option>
+              <option value="2">Time 2</option>
+              <option value="3">Time 3</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="obs">Comentários do dia (editável a qualquer momento)</label>
+          <textarea id="obs" rows="4" placeholder="Ex.: João lesionou o tornozelo; Pedro pagou a cerveja…"></textarea>
+        </div>
+      </section>
+
+      <!-- Ações -->
+      <section class="card">
+        <div class="acoes-admin">
+          <button id="btn-salvar" class="btn btn-primario btn-grande">💾 Salvar rodada</button>
+          <button id="btn-limpar" class="btn">Limpar times</button>
+          <button id="btn-excluir" class="btn btn-perigo">Excluir rodada</button>
+        </div>
+        <p id="msg-admin" class="mensagem escondido"></p>
+      </section>
+
+      <footer class="rodape">Painel privado — leitura pública em <a href="index.html">index</a>.</footer>
+    </main>
+  </div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelada do Tupi — Rodadas, Rankings e Gráficos</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div>
+      <h1>⚽ Pelada do Tupi</h1>
+      <p class="subtitulo">Rodadas, rankings e gráficos — quinta-feira é dia!</p>
+    </div>
+    <div class="cabecalho-acoes">
+      <div class="abas" id="filtro-periodo"></div>
+      <button class="btn" id="btn-tema" title="Alternar tema claro/escuro">🌓</button>
+      <a class="btn" href="admin.html">Painel</a>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <!-- Rankings -->
+    <section class="card">
+      <h2>🏆 Rankings <span id="rotulo-periodo" style="font-weight:400;color:var(--texto-suave);font-size:0.85rem;"></span></h2>
+      <div class="abas" id="abas-ranking" style="margin-bottom:0.75rem;">
+        <button class="aba ativa" data-ranking="efetivo">Aproveitamento Efetivo</button>
+        <button class="aba" data-ranking="geral">Aproveitamento Geral</button>
+        <button class="aba" data-ranking="presencas">Maiores Presenças</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="tabela-ranking">
+          <thead>
+            <tr>
+              <th class="posicao">#</th>
+              <th>Jogador</th>
+              <th class="num">Presenças</th>
+              <th class="num">Vitórias</th>
+              <th class="num">Aproveitamento</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="grade-graficos">
+      <div class="card">
+        <h2>🥇 Vitórias por jogador</h2>
+        <canvas id="grafico-vitorias"></canvas>
+      </div>
+      <div class="card">
+        <h2>👥 Presença por rodada</h2>
+        <canvas id="grafico-presenca"></canvas>
+      </div>
+      <div class="card">
+        <h2>📈 Aproveitamento por jogador</h2>
+        <canvas id="grafico-aproveitamento"></canvas>
+      </div>
+    </section>
+
+    <!-- Histórico -->
+    <section>
+      <h2 style="margin:0 0 0.75rem;">📅 Rodadas</h2>
+      <div class="grade-rodadas" id="grade-rodadas"></div>
+    </section>
+
+    <p class="rodape">Feito com ⚽ e dados do Supabase.</p>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

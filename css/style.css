@@ -1,0 +1,516 @@
+/* ============================================================
+   PELADA DO TUPI — estilos (tema claro/escuro, responsivo)
+   ============================================================ */
+
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --texto: #1b1d23;
+  --texto-suave: #6b7280;
+  --borda: #e3e5ea;
+  --primaria: #16a34a;
+  --primaria-fraca: #dcfce7;
+  --time1: #2563eb;
+  --time2: #dc2626;
+  --time3: #f59e0b;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --raio: 12px;
+}
+
+[data-tema="escuro"] {
+  --bg: #111318;
+  --card: #1b1e26;
+  --texto: #e8eaf0;
+  --texto-suave: #9aa1b1;
+  --borda: #2c3040;
+  --primaria: #22c55e;
+  --primaria-fraca: #14321f;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+  transition: background 0.2s, color 0.2s;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--borda);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.cabecalho .subtitulo {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.cabecalho-acoes {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.conteudo {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1rem 1.25rem;
+}
+
+.card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+/* ---------- Botões, abas, filtros ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--borda);
+  background: var(--card);
+  color: var(--texto);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn:hover { border-color: var(--primaria); }
+
+.btn-primario {
+  background: var(--primaria);
+  border-color: var(--primaria);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primario:hover { filter: brightness(1.08); }
+
+.btn-perigo {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.btn-perigo:hover { background: #dc2626; color: #fff; }
+
+.abas {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.aba {
+  border: 1px solid var(--borda);
+  background: transparent;
+  color: var(--texto-suave);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.aba.ativa {
+  background: var(--primaria-fraca);
+  border-color: var(--primaria);
+  color: var(--primaria);
+  font-weight: 600;
+}
+
+/* ---------- Tabelas ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+th { color: var(--texto-suave); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+tbody tr:hover { background: var(--primaria-fraca); }
+
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.posicao { color: var(--texto-suave); width: 2.2rem; }
+
+/* ---------- Rodadas (histórico) ---------- */
+
+.grade-rodadas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.rodada-card {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1rem;
+}
+
+.rodada-card .rodada-data {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.selo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.selo-empate { background: #fef3c7; color: #92400e; }
+.selo-vitoria { background: var(--primaria-fraca); color: var(--primaria); }
+
+.mini-time { margin-bottom: 0.5rem; }
+
+.mini-time .nome-time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.mini-time.t1 .nome-time { color: var(--time1); }
+.mini-time.t2 .nome-time { color: var(--time2); }
+.mini-time.t3 .nome-time { color: var(--time3); }
+
+.mini-time ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.mini-time li {
+  font-size: 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+
+.mini-time li.vencedor {
+  border-color: var(--primaria);
+  background: var(--primaria-fraca);
+  font-weight: 600;
+}
+
+.observacoes {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--borda);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  white-space: pre-wrap;
+}
+
+/* ---------- Gráficos ---------- */
+
+.grade-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.grade-graficos .card canvas { max-height: 280px; }
+
+/* ---------- Formulários ---------- */
+
+label { font-size: 0.85rem; color: var(--texto-suave); display: block; margin-bottom: 0.25rem; }
+
+input[type="text"], input[type="date"], input[type="password"], textarea, select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primaria);
+}
+
+textarea { min-height: 90px; resize: vertical; }
+
+form .linha { margin-bottom: 0.9rem; }
+
+/* ---------- Painel: drag & drop ---------- */
+
+.painel-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.zona-time {
+  border: 2px dashed var(--borda);
+  border-radius: var(--raio);
+  padding: 0.6rem;
+  min-height: 140px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.zona-time.arrastando-sobre {
+  border-color: var(--primaria);
+  background: var(--primaria-fraca);
+}
+
+.zona-time .titulo-zona {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.zona-time.t1 .titulo-zona { color: var(--time1); }
+.zona-time.t2 .titulo-zona { color: var(--time2); }
+.zona-time.t3 .titulo-zona { color: var(--time3); }
+
+.jogador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  cursor: grab;
+  user-select: none;
+}
+
+.jogador:active { cursor: grabbing; }
+
+.jogador .remover {
+  border: none;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+
+.jogador .remover:hover { color: #dc2626; }
+
+.zona-pool {
+  border: 2px dashed var(--borda);
+  border-radius: var(--raio);
+  padding: 0.6rem;
+  min-height: 80px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.zona-pool.arrastando-sobre {
+  border-color: var(--primaria);
+  background: var(--primaria-fraca);
+}
+
+.mensagem {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.mensagem.ok { background: var(--primaria-fraca); color: var(--primaria); }
+.mensagem.erro { background: #fee2e2; color: #b91c1c; }
+
+.escondido { display: none !important; }
+
+.rodape {
+  text-align: center;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  padding: 1.5rem 0 2rem;
+}
+
+/* ============================================================
+   PAINEL DO DONO (admin.html)
+   ============================================================ */
+
+.cabecalho-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.titulo-site {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.btn-icone {
+  padding: 0.45rem 0.6rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ---- Tela de senha / centralização ---- */
+
+.conteudo-estreito {
+  max-width: 480px;
+}
+
+.card-centro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+
+.titulo-pagina {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.subtitulo {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+
+/* ---- Títulos de seção e dicas ---- */
+
+.titulo-secao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--primaria-fraca);
+  color: var(--primaria);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge:empty { display: none; }
+
+.dica {
+  color: var(--texto-suave);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.titulo-pool {
+  margin: 1rem 0 0.4rem;
+}
+
+/* ---- Formulários ---- */
+
+.form-linha-larga {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.campo-largo {
+  flex: 1 1 100%;
+}
+
+/* ---- Listas de jogadores ---- */
+
+.lista-jogadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 60px;
+}
+
+.jogador.selecionado {
+  border-color: var(--primaria);
+  box-shadow: 0 0 0 2px var(--primaria-fraca);
+}
+
+.jogador.arrastando {
+  opacity: 0.45;
+}
+
+/* ---- Ações finais ---- */
+
+.acoes-admin {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btn-grande {
+  padding: 0.7rem 1.4rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .cabecalho h1 { font-size: 1.05rem; }
+  .conteudo { padding: 0.75rem; }
+}
