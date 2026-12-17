@@ -13,7 +13,13 @@
   --time1: #2563eb;
   --time2: #dc2626;
   --time3: #f59e0b;
+  --dourado: #f59e0b;
+  --dourado-fraco: #fef3c7;
+  --prata-fraca: #eef2f7;
+  --bronze-fraca: #fde8d7;
+  --fonte-display: "Bebas Neue", "Segoe UI", system-ui, sans-serif;
   --sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --sombra-forte: 0 6px 18px rgba(0, 0, 0, 0.14);
   --raio: 12px;
 }
 
@@ -25,7 +31,11 @@
   --borda: #2c3040;
   --primaria: #22c55e;
   --primaria-fraca: #14321f;
+  --dourado-fraco: #3a2d0a;
+  --prata-fraca: #232a36;
+  --bronze-fraca: #35221a;
   --sombra: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --sombra-forte: 0 6px 18px rgba(0, 0, 0, 0.55);
 }
 
 * { box-sizing: border-box; }
@@ -44,7 +54,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background: var(--card);
+  background: linear-gradient(120deg, var(--card) 45%, var(--primaria-fraca) 135%);
   border-bottom: 1px solid var(--borda);
   position: sticky;
   top: 0;
@@ -54,7 +64,11 @@ body {
 
 .cabecalho h1 {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--fonte-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
 }
 
 .cabecalho .subtitulo {
@@ -89,7 +103,34 @@ body {
 
 .card h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.05rem;
+  font-family: var(--fonte-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.card-sub {
+  margin: -0.4rem 0 0.85rem;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.rotulo-periodo {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--texto-suave);
+}
+
+.titulo-lista {
+  margin: 0 0 0.75rem;
+  font-family: var(--fonte-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1;
 }
 
 /* ---------- Botões, abas, filtros ---------- */
@@ -167,6 +208,22 @@ th { color: var(--texto-suave); font-weight: 600; font-size: 0.8rem; text-transf
 
 tbody tr:hover { background: var(--primaria-fraca); }
 
+tbody tr.podio-1 { background: var(--dourado-fraco); }
+tbody tr.podio-2 { background: var(--prata-fraca); }
+tbody tr.podio-3 { background: var(--bronze-fraca); }
+tbody tr.podio:hover { background: var(--primaria-fraca); }
+
+.medalha { font-size: 1.15rem; line-height: 1; }
+
+.celula-jogador { font-weight: 600; }
+
+.lore-chip {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.95em;
+  cursor: help;
+}
+
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .posicao { color: var(--texto-suave); width: 2.2rem; }
@@ -185,6 +242,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   border-radius: var(--raio);
   box-shadow: var(--sombra);
   padding: 1rem;
+  animation: subir 0.35s ease both;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rodada-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-forte);
 }
 
 .rodada-card .rodada-data {
@@ -213,6 +277,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   text-transform: uppercase;
   margin-bottom: 0.2rem;
 }
+
+.mini-time .coroa { font-size: 0.9rem; }
+.mini-time.campeao .nome-time { letter-spacing: 0.02em; }
 
 .mini-time.t1 .nome-time { color: var(--time1); }
 .mini-time.t2 .nome-time { color: var(--time2); }
@@ -248,6 +315,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   font-size: 0.85rem;
   color: var(--texto-suave);
   white-space: pre-wrap;
+}
+
+.obs-rotulo {
+  display: block;
+  font-family: var(--fonte-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--primaria);
+  margin-bottom: 0.15rem;
 }
 
 /* ---------- Gráficos ---------- */
@@ -389,6 +466,379 @@ form .linha { margin-bottom: 0.9rem; }
 }
 
 /* ============================================================
+   RESENHA (contador, destaque, Hall da Zoeira, números, personagens)
+   ============================================================ */
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Contador da próxima pelada ---- */
+
+.contador-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--card);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+  font: inherit;
+  text-align: left;
+  animation: subir 0.4s ease both;
+}
+
+.contador-card.hoje {
+  background: linear-gradient(120deg, #16a34a, #15803d);
+  border-color: transparent;
+  color: #fff;
+  cursor: pointer;
+  animation: subir 0.4s ease both, pulsar 1.8s ease-in-out infinite;
+}
+
+[data-tema="escuro"] .contador-card.hoje {
+  background: linear-gradient(120deg, #15803d, #166534);
+}
+
+@keyframes pulsar {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+}
+
+.contador-emoji {
+  font-size: 2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.contador-card.hoje .contador-emoji {
+  animation: quicar 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes quicar {
+  from { transform: translateY(0) rotate(-8deg); }
+  to { transform: translateY(-6px) rotate(8deg); }
+}
+
+.contador-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.contador-titulo {
+  font-family: var(--fonte-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.contador-sub {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* ---- Destaque da última pelada ---- */
+
+.destaque-card {
+  background: linear-gradient(130deg, var(--card) 35%, var(--primaria-fraca) 100%);
+  border: 1px solid var(--borda);
+  border-left: 5px solid var(--primaria);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1rem 1.25rem 1.1rem;
+  animation: subir 0.4s ease both;
+}
+
+.destaque-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.destaque-selo {
+  font-family: var(--fonte-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  color: var(--primaria);
+}
+
+.destaque-data {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.destaque-vencedor {
+  font-family: var(--fonte-display);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  margin-top: 0.35rem;
+}
+
+.destaque-nomes {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+  line-height: 1.5;
+}
+
+.destaque-detalhe {
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+  margin-top: 0.15rem;
+}
+
+.destaque-resenha {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--borda);
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  white-space: pre-wrap;
+}
+
+.destaque-resenha.vazia { font-style: italic; }
+
+/* ---- Hall da Zoeira ---- */
+
+.grade-premios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.8rem;
+}
+
+.premio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.85rem 0.95rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  animation: subir 0.35s ease both;
+}
+
+.premio-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primaria);
+  box-shadow: var(--sombra-forte);
+}
+
+.premio-rei {
+  border-color: var(--dourado);
+  background: linear-gradient(160deg, var(--bg) 35%, var(--dourado-fraco) 100%);
+  cursor: pointer;
+}
+
+.premio-rei:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.premio-emoji {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.premio-titulo {
+  font-family: var(--fonte-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--primaria);
+  line-height: 1.1;
+  margin-top: 0.25rem;
+}
+
+.premio-rei .premio-titulo { color: #b45309; }
+[data-tema="escuro"] .premio-rei .premio-titulo { color: var(--dourado); }
+
+.premio-nomes {
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.premio-valor {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.premio-detalhe {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.premio-desc {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  line-height: 1.4;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--borda);
+}
+
+/* ---- Números e personagens ---- */
+
+.grade-resenha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.numeros-topo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+}
+
+.numero-item {
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.75rem 0.5rem;
+}
+
+.numero-valor {
+  font-family: var(--fonte-display);
+  font-size: 2.4rem;
+  line-height: 0.95;
+  color: var(--primaria);
+}
+
+.numero-rotulo {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.25rem;
+}
+
+.duplas-bloco { margin-top: 0.9rem; }
+
+.duplas-bloco h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.duplas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dupla-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.dupla-pos {
+  flex-shrink: 0;
+  width: 1.5rem;
+  text-align: center;
+}
+
+.dupla-nomes {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.dupla-vitorias {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primaria);
+  white-space: nowrap;
+}
+
+.dupla-extras {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.grade-personagens {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.personagem-grupo {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.65rem 0.8rem;
+}
+
+.personagem-emoji {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.personagem-titulo {
+  font-family: var(--fonte-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: var(--primaria);
+}
+
+.personagem-nomes {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-top: 0.1rem;
+}
+
+.personagem-desc {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+/* ---- Confete da resenha ---- */
+
+.confete-pelada {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  animation: confeteVoar 0.95s ease-out forwards;
+}
+
+@keyframes confeteVoar {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+  35% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.6), calc(-50% + var(--dy) - 80px)) scale(1) rotate(calc(var(--rot) * 0.5)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 30px)) scale(0.8) rotate(var(--rot)); }
+}
+
+/* ============================================================
    PAINEL DO DONO (admin.html)
    ============================================================ */
 
@@ -521,7 +971,21 @@ form .linha { margin-bottom: 0.9rem; }
 }
 
 @media (max-width: 640px) {
-  .cabecalho h1 { font-size: 1.05rem; }
+  .cabecalho h1 { font-size: 1.5rem; }
   .conteudo { padding: 0.75rem; }
   .grafico-wrap { height: 340px; }
+  .contador-titulo { font-size: 1.4rem; }
+  .destaque-vencedor { font-size: 1.7rem; }
+  .grade-premios { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .premio-card { padding: 0.7rem 0.75rem; }
+  .premio-titulo { font-size: 1.1rem; }
+  .premio-desc { font-size: 0.72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,6 +1,7 @@
 // ============================================================
 // PELADA DO TUPI — site público
-// Filtro de período, rankings, 3 gráficos (Chart.js) e histórico.
+// Contador da pelada, destaque, Hall da Zoeira, números,
+// rankings, 3 gráficos (Chart.js) e histórico das rodadas.
 // ============================================================
 
 const Estado = {
@@ -11,6 +12,51 @@ const Estado = {
   graficos: {},
 };
 
+const MEDALHAS = ['🥇', '🥈', '🥉'];
+const EMOJIS_PREMIO = ['⚽', '🎉', '👑', '🍺', '🥳', '💚'];
+
+function escaparHtml(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+/** Emoji-chips de personagem (lore) ao lado do nome do jogador. */
+function chipsLore(nome) {
+  const chips = LORE_JOGADORES[nome];
+  if (!chips) return '';
+  return chips
+    .map((c) => `<span class="lore-chip" title="${escaparHtml(c.titulo)}">${c.emoji}</span>`)
+    .join('');
+}
+
+function movimentoReduzido() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Chuvinha de emojis saindo de um elemento (respeita prefers-reduced-motion). */
+function soltarConfete(origem) {
+  if (movimentoReduzido()) return;
+  const rect = origem.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const part = document.createElement('span');
+    part.className = 'confete-pelada';
+    part.textContent = EMOJIS_PREMIO[Math.floor(Math.random() * EMOJIS_PREMIO.length)];
+    part.setAttribute('aria-hidden', 'true');
+    part.style.left = `${cx}px`;
+    part.style.top = `${cy}px`;
+    part.style.fontSize = `${1 + Math.random() * 0.8}rem`;
+    part.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 320)}px`);
+    part.style.setProperty('--dy', `${Math.round(10 + Math.random() * 110)}px`);
+    part.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 540)}deg`);
+    part.style.animationDelay = `${Math.round(Math.random() * 70)}ms`;
+    document.body.appendChild(part);
+    setTimeout(() => part.remove(), 1400);
+  }
+}
+
 // ---------- Inicialização ----------
 
 document.addEventListener('DOMContentLoaded', iniciar);
@@ -18,6 +64,8 @@ document.addEventListener('DOMContentLoaded', iniciar);
 async function iniciar() {
   aplicarTemaSalvo();
   document.getElementById('btn-tema').addEventListener('click', alternarTema);
+  renderizarContadorPelada();
+  renderizarPersonagens();
 
   try {
     const { jogadores, rodadas } = await Dados.carregarTudo();
@@ -28,7 +76,7 @@ async function iniciar() {
     renderizarTudo();
   } catch (e) {
     document.getElementById('grade-rodadas').innerHTML =
-      `<p class="mensagem erro">Erro ao carregar dados: ${e.message}</p>`;
+      `<p class="mensagem erro">Erro ao carregar dados: ${escaparHtml(e.message)}</p>`;
   }
 }
 
@@ -45,6 +93,40 @@ function alternarTema() {
   document.documentElement.dataset.tema = novo;
   localStorage.setItem('tupi-tema', novo);
   renderizarGraficos(); // re-renderiza para pegar as cores do tema
+}
+
+// ---------- Contador da próxima pelada ----------
+
+function renderizarContadorPelada() {
+  const alvo = document.getElementById('contador-pelada');
+  if (!alvo) return;
+  const c = Resenha.contagemPelada();
+
+  if (c.hoje) {
+    alvo.innerHTML = `
+      <button type="button" class="contador-card hoje" data-confete title="Clica aí! 😎">
+        <span class="contador-emoji" aria-hidden="true">⚽</span>
+        <span class="contador-texto">
+          <span class="contador-titulo">🔥 HOJE TEM PELADA!</span>
+          <span class="contador-sub">Bota o colete, chama a resenha e bora!</span>
+        </span>
+      </button>`;
+  } else {
+    const frase = c.dias === 1 ? 'Falta 1 dia para a pelada' : `Faltam ${c.dias} dias para a pelada`;
+    const dataFmt = c.data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+    alvo.innerHTML = `
+      <div class="contador-card">
+        <span class="contador-emoji" aria-hidden="true">⏳</span>
+        <span class="contador-texto">
+          <span class="contador-titulo">${frase}</span>
+          <span class="contador-sub">Próxima pelada: ${escaparHtml(dataFmt)}</span>
+        </span>
+      </div>`;
+  }
+
+  alvo.querySelectorAll('[data-confete]').forEach((el) => {
+    el.addEventListener('click', () => soltarConfete(el));
+  });
 }
 
 // ---------- Filtro de período ----------
@@ -72,6 +154,142 @@ function montarFiltroPeriodo() {
 function rodadasDoPeriodo() {
   if (Estado.periodo === 'todos') return Estado.rodadas;
   return Estado.rodadas.filter((r) => String(r.ano) === Estado.periodo);
+}
+
+// ---------- Destaque da última pelada ----------
+
+function renderizarDestaque() {
+  const alvo = document.getElementById('destaque-ultima');
+  if (!alvo) return;
+  const r = rodadasDoPeriodo()[0]; // lista já vem da mais recente para a mais antiga
+
+  if (!r) {
+    alvo.innerHTML = '';
+    alvo.classList.add('escondido');
+    return;
+  }
+  alvo.classList.remove('escondido');
+
+  const dataFmt = Dados.fmtData(r.dataISO);
+  let resultadoHtml;
+
+  if (r.empate) {
+    resultadoHtml = `
+      <div class="destaque-vencedor">🤝 Deu empate!</div>
+      <div class="destaque-detalhe">Ninguém venceu: todo mundo saiu com presença e ninguém levou 'v'.</div>`;
+  } else if (r.vencedor) {
+    const nomes = (r.times[r.vencedor] || []).map((j) => escaparHtml(j.nome)).join(' · ');
+    resultadoHtml = `
+      <div class="destaque-vencedor">👑 Time ${r.vencedor} venceu!</div>
+      <div class="destaque-nomes">${nomes}</div>`;
+  } else {
+    resultadoHtml = '<div class="destaque-vencedor">🤔 Resultado não registrado</div>';
+  }
+
+  const resenha = r.observacoes
+    ? `<div class="destaque-resenha"><span class="obs-rotulo">💬 Resenha do dia</span>${escaparHtml(r.observacoes)}</div>`
+    : '<div class="destaque-resenha vazia">💬 Sem resenha registrada dessa vez.</div>';
+
+  alvo.innerHTML = `
+    <div class="destaque-card">
+      <div class="destaque-topo">
+        <span class="destaque-selo">🏆 Destaque da última pelada</span>
+        <span class="destaque-data">${dataFmt} · ${r.membros.length} em campo</span>
+      </div>
+      ${resultadoHtml}
+      ${resenha}
+    </div>`;
+}
+
+// ---------- Hall da Zoeira ----------
+
+function renderizarHall() {
+  const alvo = document.getElementById('hall-zoeira');
+  if (!alvo) return;
+  const premios = Resenha.calcularPremios(rodadasDoPeriodo());
+
+  if (!premios.length) {
+    alvo.innerHTML = '<p class="mensagem">Nenhuma rodada no período — sem prêmios por enquanto. 👻</p>';
+    return;
+  }
+
+  alvo.innerHTML = premios.map((p) => {
+  const interativo = p.id === 'rei';
+    return `
+      <article class="premio-card premio-${p.id}" data-premio="${p.id}"${interativo ? ' role="button" tabindex="0" title="Clica aí! 😎"' : ''}>
+        <div class="premio-emoji" aria-hidden="true">${p.emoji}</div>
+        <div class="premio-titulo">${escaparHtml(p.titulo)}</div>
+        <div class="premio-nomes">${escaparHtml(Resenha.listarNomes(p.nomes))}</div>
+        <div class="premio-valor">${escaparHtml(p.valor)}</div>
+        <div class="premio-detalhe">${escaparHtml(p.detalhe)}</div>
+        <div class="premio-desc">${escaparHtml(p.descricao)}</div>
+      </article>`;
+  }).join('');
+
+  const rei = alvo.querySelector('[data-premio="rei"]');
+  if (rei) {
+    rei.addEventListener('click', () => soltarConfete(rei));
+    rei.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        soltarConfete(rei);
+      }
+    });
+  }
+}
+
+// ---------- Números da Pelada ----------
+
+function renderizarNumeros() {
+  const alvo = document.getElementById('numeros-pelada');
+  if (!alvo) return;
+  const rodadas = rodadasDoPeriodo();
+  const { peladas, empates } = Resenha.contarJogos(rodadas);
+  const { lista: duplas, extras } = Resenha.calcularDuplas(rodadas);
+
+  const duplasHtml = duplas.length
+    ? `<ol class="duplas-lista">
+        ${duplas.map((d) => `
+          <li class="dupla-item">
+            <span class="dupla-pos" aria-label="${d.posicao}º lugar">${MEDALHAS[d.posicao - 1] || `${d.posicao}º`}</span>
+            <span class="dupla-nomes">${escaparHtml(d.a)} + ${escaparHtml(d.b)}</span>
+            <span class="dupla-vitorias">${d.vitorias} ${d.vitorias === 1 ? 'vitória' : 'vitórias'}</span>
+          </li>`).join('')}
+      </ol>
+      ${extras ? `<p class="dupla-extras">e mais ${extras} ${extras === 1 ? 'dupla empatada' : 'duplas empatadas'}…</p>` : ''}`
+    : '<p class="mensagem">Sem rodadas com vencedor nesse período.</p>';
+
+  alvo.innerHTML = `
+    <div class="numeros-topo">
+      <div class="numero-item">
+        <div class="numero-valor">${peladas}</div>
+        <div class="numero-rotulo">⚽ ${peladas === 1 ? 'Pelada' : 'Peladas'}</div>
+      </div>
+      <div class="numero-item">
+        <div class="numero-valor">${empates}</div>
+        <div class="numero-rotulo">🤝 ${empates === 1 ? 'Empate' : 'Empates'}</div>
+      </div>
+    </div>
+    <div class="duplas-bloco">
+      <h3>👯 Duplas mais vencedoras</h3>
+      ${duplasHtml}
+    </div>`;
+}
+
+// ---------- Personagens da Pelada (lore) ----------
+
+function renderizarPersonagens() {
+  const alvo = document.getElementById('personagens-pelada');
+  if (!alvo) return;
+  alvo.innerHTML = LORE_GRUPOS.map((g) => `
+    <div class="personagem-grupo">
+      <div class="personagem-emoji" aria-hidden="true">${g.emoji}</div>
+      <div>
+        <div class="personagem-titulo">${escaparHtml(g.titulo)}</div>
+        <div class="personagem-nomes">${escaparHtml(Resenha.listarNomes(g.nomes))}</div>
+        <div class="personagem-desc">${escaparHtml(g.descricao)}</div>
+      </div>
+    </div>`).join('');
 }
 
 // ---------- Rankings ----------
@@ -106,8 +324,8 @@ function renderizarRanking() {
   const aviso = document.getElementById('aviso-corte');
   if (Estado.ranking === 'geral') {
     aviso.textContent =
-      `⚖️ O Aproveitamento Geral só considera jogadores com pelo menos ${corte} presenças ` +
-      `(≥ 30% das ${rodadas.length} rodadas do período, mínimo 7).`;
+      `⚖️ Regra da casa: o Aproveitamento Geral só considera jogadores com pelo menos ${corte} presenças ` +
+      `(≥ 30% das ${rodadas.length} rodadas do período, mínimo 7). Quem jogou pouco fica de fora pra não distorcer a média.`;
     aviso.classList.remove('escondido');
   } else {
     aviso.classList.add('escondido');
@@ -116,18 +334,29 @@ function renderizarRanking() {
   const tbody = document.querySelector('#tabela-ranking tbody');
   tbody.innerHTML = '';
 
+  if (!rodadas.length) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="5" class="mensagem">Nenhuma rodada nesse período. Chama o presidente! 👔</td>';
+    tbody.appendChild(tr);
+    return;
+  }
+
   if (!lista.length) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="5" class="mensagem">Nenhum jogador atingiu o critério de ${corte} presenças neste período.</td>`;
+    tr.innerHTML = `<td colspan="5" class="mensagem">Oxe! Ninguém bateu o corte de ${corte} presenças nesse período. Bora jogar mais!</td>`;
     tbody.appendChild(tr);
     return;
   }
 
   lista.forEach((s, i) => {
     const tr = document.createElement('tr');
+    if (i < 3) tr.className = `podio podio-${i + 1}`;
+    const pos = i < 3
+      ? `<span class="medalha" title="${i + 1}º lugar">${MEDALHAS[i]}</span>`
+      : i + 1;
     tr.innerHTML = `
-      <td class="posicao">${i + 1}</td>
-      <td>${s.nome}</td>
+      <td class="posicao">${pos}</td>
+      <td class="celula-jogador">${escaparHtml(s.nome)}${chipsLore(s.nome)}</td>
       <td class="num">${s.presencas}</td>
       <td class="num">${s.vitorias}</td>
       <td class="num">${Dados.fmtPct(s.aproveitamento)}</td>`;
@@ -296,46 +525,51 @@ function renderizarHistorico() {
   grade.innerHTML = '';
 
   if (!rodadas.length) {
-    grade.innerHTML = '<p class="mensagem">Nenhuma rodada no período.</p>';
+    grade.innerHTML = '<p class="mensagem">Nenhuma rodada nesse período. Chama o presidente! 👔</p>';
     return;
   }
 
-  for (const r of rodadas) {
+  rodadas.forEach((r, idx) => {
     const card = document.createElement('article');
     card.className = 'rodada-card';
+    card.style.animationDelay = `${Math.min(idx * 25, 250)}ms`;
 
     const selo = r.empate
-      ? '<span class="selo selo-empate">Empate</span>'
+      ? '<span class="selo selo-empate">🤝 Empate</span>'
       : (r.vencedor
           ? `<span class="selo selo-vitoria">Vitória do Time ${r.vencedor}</span>`
           : '<span class="selo">Sem resultado</span>');
 
     const timesHtml = [1, 2, 3].map((t) => {
       const jogadores = r.times[t];
+      const timeCampeao = !r.empate && r.vencedor === t;
       const itens = jogadores.map((j) => {
-        const vencedor = !r.empate && r.vencedor === t;
-        return `<li class="${vencedor ? 'vencedor' : ''}" title="${vencedor ? 'venceu' : ''}">${j.nome}</li>`;
+        const venceu = timeCampeao;
+        return `<li class="${venceu ? 'vencedor' : ''}"${venceu ? ' title="venceu"' : ''}>${escaparHtml(j.nome)}${chipsLore(j.nome)}</li>`;
       }).join('');
-      return `<div class="mini-time t${t}">
-        <div class="nome-time">Time ${t} (${jogadores.length})</div>
+      return `<div class="mini-time t${t}${timeCampeao ? ' campeao' : ''}">
+        <div class="nome-time">Time ${t} (${jogadores.length})${timeCampeao ? ' <span class="coroa" title="Time vencedor">👑</span>' : ''}</div>
         <ul>${itens}</ul>
       </div>`;
     }).join('');
 
     const obs = r.observacoes
-      ? `<div class="observacoes">💬 ${r.observacoes}</div>`
+      ? `<div class="observacoes"><span class="obs-rotulo">💬 Resenha do dia</span>${escaparHtml(r.observacoes)}</div>`
       : '';
 
     card.innerHTML = `
       <div class="rodada-data"><span>${Dados.fmtData(r.dataISO)}</span>${selo}</div>
       ${timesHtml}${obs}`;
     grade.appendChild(card);
-  }
+  });
 }
 
 // ---------- Render geral ----------
 
 function renderizarTudo() {
+  renderizarDestaque();
+  renderizarHall();
+  renderizarNumeros();
   renderizarRanking();
   renderizarGraficos();
   renderizarHistorico();
