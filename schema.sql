@@ -55,8 +55,10 @@ drop policy if exists "leitura publica rodada_resultado" on public.rodada_result
 create policy "leitura publica rodada_resultado" on public.rodada_resultado for select using (true);
 
 -- Necessário porque "Grant API access to new tables" ficou desligado na criação:
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 grant select on public.jogadores, public.rodadas, public.rodada_membros, public.rodada_resultado to anon, authenticated;
+-- A Edge Function usa a service_role: ignora RLS, mas precisa desses privilégios para gravar.
+grant select, insert, update, delete on public.jogadores, public.rodadas, public.rodada_membros, public.rodada_resultado to service_role;
 
 -- ---------- Views (referência canônica "todos os tempos") ----------
 -- O site recalcula por período no front-end; estas views servem para
